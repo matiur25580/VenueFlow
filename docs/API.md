@@ -50,3 +50,41 @@ Assignment lifecycle: invited → confirmed/declined/cancelled; confirmed → co
 ## Error behavior
 
 Validation errors return 400, missing/invalid sessions return 401, insufficient roles return 403, unknown tenant-scoped resources return 404, and duplicate vendor codes/assignments or invalid lifecycle/compliance transitions return 409. A cross-organization resource is treated as not found or an invalid reference rather than revealing another tenant's data.
+
+
+## Event delivery and crew operations
+
+All endpoints below are tenant-scoped and require a valid bearer token. Event IDs and member IDs are resolved within the authenticated organization.
+
+| Method | Endpoint | Purpose | Minimum role |
+|---|---|---|---|
+| GET | `/members` | List organization members for assignment pickers | Any member |
+| GET | `/events/:eventId/run-sheet` | Retrieve event brief, venue notes, emergency contact, and timeline | Any member |
+| PUT | `/events/:eventId/run-sheet` | Create/update run sheet and timeline | Owner/admin/venue_manager/event_manager |
+| GET | `/events/:eventId/crew` | List scheduled crew shifts | Any member |
+| POST | `/events/:eventId/crew` | Assign a member to a duty and shift window | Owner/admin/venue_manager/event_manager |
+| PATCH | `/crew-assignments/:id/status` | Confirm, check in/out, or cancel a shift | Event manager or assigned member (self check-in/out only) |
+| GET | `/events/:eventId/tasks` | List delivery tasks | Any member |
+| POST | `/events/:eventId/tasks` | Create a prioritized, assigned task | Owner/admin/venue_manager/event_manager |
+| PATCH | `/event-tasks/:id/status` | Progress, block, complete, or cancel a task | Event manager or assigned member |
+| GET | `/events/:eventId/incidents` | List event incidents | Any member |
+| POST | `/events/:eventId/incidents` | Report an event incident | Any member |
+| PATCH | `/event-incidents/:id/assign` | Assign incident to an organization member | Owner/admin/venue_manager/event_manager |
+| PATCH | `/event-incidents/:id/status` | Triage, resolve, or close an incident | Owner/admin/venue_manager/event_manager |
+| GET | `/events/:eventId/closeout` | Retrieve submitted post-event close-out | Any member |
+| POST | `/events/:eventId/closeout` | Submit post-event assurance checklist and summary | Owner/admin/venue_manager/event_manager |
+
+### Run sheets
+Run sheets are unique per tenant/event and store the event brief, venue/access notes, emergency contact, and an ordered timeline. Each timeline entry may be assigned to an organization member. Terminal events cannot have their run sheets changed.
+
+### Crew and shifts
+Crew can only be scheduled for confirmed or live events. Every shift has a duty and start/end time; the end must follow the start. Duplicate event/member assignments are rejected. The assigned member can confirm then check in and check out; event managers can administer permitted lifecycle transitions. Cross-tenant member IDs are rejected.
+
+### Delivery tasks
+Tasks carry a title, description, priority, due time, optional organization member, and status. Lifecycle: planned → in_progress → blocked/done; blocked → in_progress/cancelled; in_progress may return to planned. Completion requires notes. Only event managers or the assigned member may progress a task; assigned members cannot cancel tasks.
+
+### Event incidents
+Any organization member can report an incident with severity and description. Event managers can assign an active organization member and progress incidents through open → triaged → resolved → closed. Resolution requires notes; terminal events reject new incidents.
+
+### Post-event close-out
+Close-out is one-time and requires the event to be completed, every delivery task done/cancelled, every crew shift checked out/cancelled, every incident closed, and every submitted checklist item complete. The close-out record stores a summary, checklist, submitter, and timestamp. The API does not claim automatic event completion, staffing notifications, or external emergency-service integration.

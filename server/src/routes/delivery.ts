@@ -145,8 +145,17 @@ router.post("/events/:eventId/crew", async (req: Authed, res) => {
   if (!["confirmed", "in_progress"].includes(event.status)) return fail(res, 409, "EVENT_NOT_READY", "Crew can only be scheduled for confirmed or live events");
   const parsed = z.object({ userId: z.string().regex(/^[a-f\\d]{24}$/i), duty: z.string().trim().min(2).max(120), shiftStartsAt: z.coerce.date(), shiftEndsAt: z.coerce.date(), notes: z.string().trim().max(1000).default("") }).safeParse(req.body);
   if (!parsed.success || parsed.data.shiftEndsAt <= parsed.data.shiftStartsAt) return fail(res, 400, "VALIDATION_ERROR", "Crew member and a valid shift window are required");
+  if (parsed.data.shiftStartsAt < event.startsAt || parsed.data.shiftEndsAt > event.endsAt) return fail(res, 400, "SHIFT_OUTSIDE_EVENT", "Crew shift must fit within the event schedule");
   const member = await activeMember(parsed.data.userId, req.session!.organizationId);
   if (!member) return fail(res, 400, "INVALID_CREW_MEMBER", "Crew member must belong to this organization");
+  const conflict = await Crew.findOne({
+    organizationId: req.session!.organizationId,
+    userId: parsed.data.userId,
+    status: { $ne: "cancelled" },
+    shiftStartsAt: { $lt: parsed.data.shiftEndsAt },
+    shiftEndsAt: { $gt: parsed.data.shiftStartsAt }
+  }).select("_id eventId");
+  if (conflict) return fail(res, 409, "CREW_SHIFT_CONFLICT", "This member already has an overlapping active shift");
   const assignment = await Crew.create({ ...parsed.data, organizationId: req.session!.organizationId, eventId: event._id, assignedBy: req.session!.userId });
   await audit(req, "event.crew_assigned", assignment._id, { userId: parsed.data.userId, duty: parsed.data.duty });
   res.status(201).json({ data: assignment });

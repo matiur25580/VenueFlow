@@ -50,8 +50,8 @@ npm run build
 
 - **M1 — Enterprise foundation:** completed and merged. React/TypeScript + Express/TypeScript workspaces, MongoDB/Mongoose connection, validated environment, security headers, CORS, health endpoint, Docker Compose, and CI.
 - **M2 — Venue and event operations:** completed and merged. Organization identity, venue/space register, event scheduling, capacity validation, overlap prevention, event lifecycle, audit events, dashboard summaries, and responsive operations UI.
-- **M3 — Vendor qualification and event partners:** implementation submitted for review. Vendor register, service categories/risk tiers, evidence-reference metadata, document verification, compliance-gated approval, event assignments, assignment lifecycle, audit events, and vendor operations UI.
-- **M4 — Event delivery and crew operations:** planned next. Event run sheets, staffing assignments, shift scheduling, task/checklist execution, operational incident handling, and post-event close-out.
+- **M3 — Vendor qualification and event partners:** completed and merged. Vendor register, compliance evidence metadata and verification, compliance-gated approval, event vendor assignments, lifecycle controls, audit history, and partner operations UI. Vendor register, service categories/risk tiers, evidence-reference metadata, document verification, compliance-gated approval, event assignments, assignment lifecycle, audit events, and vendor operations UI.
+- **M4 — Event delivery and crew operations:** implementation submitted for review. Event run sheets and timelines, tenant-scoped crew/shift scheduling, task execution, event incident response, and gated post-event close-out.
 
 ## M3 — Vendor qualification and event partners
 
@@ -62,3 +62,10 @@ Evidence references are metadata only. The application does not upload or serve 
 ## Security and operational boundaries
 
 Tenant IDs come from the signed session and are used for every vendor/event lookup. Cross-organization references are rejected. Passwords are stored with Node.js scrypt and a per-user random salt. Access tokens expire after eight hours. Configure a unique high-entropy JWT secret before any shared environment. MongoDB transactions require a replica set; if transactions are unavailable, registration fails safely without issuing a partial session. Deployment and production infrastructure remain operator-controlled.
+
+
+## M4 — Event delivery and crew operations
+
+Event teams can maintain a run sheet with event brief, access notes, emergency contact, and assigned timeline entries. Managers can schedule organization members into event duties and shifts; members can confirm and check in/out of their own shifts. Delivery tasks support priorities, due times, assignment, and a guarded execution lifecycle. Any member can report an event incident; managers assign, triage, resolve with notes, and close it. A one-time post-event close-out requires the event to be completed, all tasks terminal, crew checked out/cancelled, incidents closed, and every checklist item complete.
+
+All records are scoped to the authenticated organization. Member references are validated against that organization; clients cannot supply an organization ID as authority. No staffing notifications, automatic scheduling, external incident response, or production deployment is claimed.

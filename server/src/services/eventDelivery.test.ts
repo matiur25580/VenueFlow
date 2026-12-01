@@ -18,7 +18,7 @@ describe("event delivery lifecycle", () => {
     expect(canTransitionIncident("open", "closed")).toBe(false);
   });
   it("blocks event closeout while delivery obligations remain", () => {
-    const base = { eventStatus: "completed", tasks: ["done"] as const, crew: ["checked_out"] as const, incidents: ["closed"] as const, checklistComplete: true };
+    const base: Parameters<typeof canCloseEvent>[0] = { eventStatus: "completed", tasks: ["done"], crew: ["checked_out"], incidents: ["closed"], checklistComplete: true };
     expect(canCloseEvent(base)).toBe(true);
     expect(canCloseEvent({ ...base, incidents: ["resolved"] })).toBe(false);
     expect(canCloseEvent({ ...base, tasks: ["in_progress"] })).toBe(false);

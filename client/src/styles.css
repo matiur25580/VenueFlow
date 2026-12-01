@@ -27,3 +27,5 @@
 .delivery-workspace .mini-button.secondary{border-color:#75545a;color:#e5b7bd}
 @media(max-width:900px){.delivery-grid{grid-template-columns:1fr}.delivery-heading{align-items:stretch;flex-direction:column}.delivery-heading>label{min-width:100%}}
 @media(max-width:520px){.delivery-workspace{padding:14px}.delivery-metrics{grid-template-columns:repeat(2,1fr)}.closeout-checks{grid-template-columns:1fr}.delivery-workspace .record{flex-direction:column}.delivery-workspace .status-actions{justify-content:flex-start}}
+
+.delivery-workspace .status-actions input{min-width:145px;max-width:190px;padding:7px 8px;border:1px solid #414258;border-radius:6px;background:#141725;color:#f4f2ff;font-size:10px}

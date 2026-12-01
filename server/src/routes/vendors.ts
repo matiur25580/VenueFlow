@@ -124,7 +124,7 @@ router.get("/vendors", async (req: Authed, res) => {
     Vendor.find(filter).sort({ legalName: 1 }).skip((page - 1) * pageSize).limit(pageSize).lean(),
     Vendor.countDocuments(filter)
   ]);
-  res.json({ data: vendors.map((vendor) => ({ ...vendor, compliance: complianceState(vendor) })), pagination: { page, pageSize, total, pages: Math.ceil(total / pageSize) } });
+  res.json({ data: vendors.map((vendor) => ({ ...vendor, compliance: complianceState(vendor as unknown as { serviceCategories: string[]; complianceDocuments: Array<{ type: string; expiresAt?: Date; verificationStatus: string }> }) })), pagination: { page, pageSize, total, pages: Math.ceil(total / pageSize) } });
 });
 
 router.post("/vendors", permit("owner", "admin", "venue_manager", "event_manager"), async (req: Authed, res) => {
@@ -177,7 +177,7 @@ router.patch("/vendors/:id/compliance-documents/:documentId", permit("owner", "a
   document.verifiedBy = parsed.data.verificationStatus === "verified" ? new Types.ObjectId(req.session!.userId) : undefined;
   vendor.updatedBy = new Types.ObjectId(req.session!.userId);
   await vendor.save();
-  await Audit.create({ organizationId: req.session!.organizationId, actorId: req.session!.userId, action: "vendor.compliance_document_verified", resourceId: vendor._id, details: { documentId, verificationStatus: document.verificationStatus } });
+  await Audit.create({ organizationId: req.session!.organizationId, actorId: req.session!.userId, action: `vendor.compliance_document_${document.verificationStatus}`, resourceId: vendor._id, details: { documentId, verificationStatus: document.verificationStatus } });
   res.json({ data: { ...vendor.toObject(), compliance: complianceState(vendor) } });
 });
 

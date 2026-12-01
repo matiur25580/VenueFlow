@@ -97,6 +97,11 @@ async function activeMember(userId: string, organizationId: string) {
   return Types.ObjectId.isValid(userId) ? User.findOne({ _id: userId, organizationId }).select("_id name email role") : null;
 }
 
+router.get("/members", async (req: Authed, res) => {
+  const members = await User.find({ organizationId: req.session!.organizationId }).select("_id name email role").sort({ name: 1 }).limit(200).lean();
+  res.json({ data: members });
+});
+
 const runSheetInput = z.object({
   eventBrief: z.string().trim().min(10).max(4000),
   venueNotes: z.string().trim().max(3000).default(""),

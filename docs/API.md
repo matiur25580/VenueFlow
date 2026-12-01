@@ -78,7 +78,7 @@ All endpoints below are tenant-scoped and require a valid bearer token. Event ID
 Run sheets are unique per tenant/event and store the event brief, venue/access notes, emergency contact, and an ordered timeline. Each timeline entry may be assigned to an organization member. Terminal events cannot have their run sheets changed.
 
 ### Crew and shifts
-Crew can only be scheduled for confirmed or live events. Every shift has a duty and start/end time; the end must follow the start. Duplicate event/member assignments are rejected. The assigned member can confirm then check in and check out; event managers can administer permitted lifecycle transitions. Cross-tenant member IDs are rejected.
+Crew can only be scheduled for confirmed or live events. Every shift has a duty and start/end time; the end must follow the start and the shift must fit inside the event schedule. Overlapping active shifts for the same organization member are rejected, as are duplicate event/member assignments. The assigned member can confirm then check in and check out; event managers can administer permitted lifecycle transitions. Cross-tenant member IDs are rejected.
 
 ### Delivery tasks
 Tasks carry a title, description, priority, due time, optional organization member, and status. Lifecycle: planned → in_progress → blocked/done; blocked → in_progress/cancelled; in_progress may return to planned. Completion requires notes. Only event managers or the assigned member may progress a task; assigned members cannot cancel tasks.

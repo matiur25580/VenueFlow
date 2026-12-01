@@ -1,6 +1,8 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { Router, type Request, type Response, type NextFunction } from "express";
 import mongoose, { Schema, Types } from "mongoose";
 import { z } from "zod";
+import { env } from "../config/env.js";
 import { canCloseEvent, canTransitionCrew, canTransitionIncident, canTransitionTask } from "../services/eventDelivery.js";
 
 const Event = mongoose.model("VenueEvent");
@@ -72,7 +74,6 @@ router.use((req: Authed, res: Response, next: NextFunction) => {
   if (!value) { res.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Sign in is required" } }); return; }
   const [body, signature] = value.split(".");
   if (!body || !signature) { res.status(401).json({ error: { code: "INVALID_TOKEN", message: "Invalid access token" } }); return; }
-  const { env } = requireEnv();
   const expected = createHmac("sha256", env.JWT_SECRET).update(body).digest();
   const actual = Buffer.from(signature, "base64url");
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) { res.status(401).json({ error: { code: "INVALID_TOKEN", message: "Invalid access token" } }); return; }
@@ -83,7 +84,6 @@ router.use((req: Authed, res: Response, next: NextFunction) => {
     next();
   } catch { res.status(401).json({ error: { code: "EXPIRED_TOKEN", message: "Access token expired" } }); }
 });
-function requireEnv() { return { env: process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32 ? { JWT_SECRET: process.env.JWT_SECRET } : { JWT_SECRET: "venueflow-development-secret-change-me" } }; }
 function fail(res: Response, status: number, code: string, message: string) { res.status(status).json({ error: { code, message } }); }
 function manager(req: Authed) { return ["owner", "admin", "venue_manager", "event_manager"].includes(req.session!.role); }
 async function getEvent(req: Authed, eventId: string) {

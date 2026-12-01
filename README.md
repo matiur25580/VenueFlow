@@ -1,22 +1,36 @@
 # VenueFlow
 
-Enterprise venue and event operations management for multi-site operators, event producers, vendors, and operations teams.
+**Enterprise Venue & Event Operations Management Platform**
 
-## M1 foundation
-- React + TypeScript + Vite client and Express + TypeScript API in npm workspaces.
-- MongoDB/Mongoose connection lifecycle, validated environment, security headers, CORS, health endpoint, Docker Compose, and CI.
+VenueFlow helps multi-site venue operators and event producers coordinate venues, spaces, event schedules, qualified suppliers, and operational commitments from a tenant-scoped workspace.
 
-## M2 venue and event operations
-- Organization registration and sign-in with salted scrypt password hashes and signed, expiring access tokens.
-- Organization-scoped venue and space registry with unique venue codes, capacity validation, and venue status.
-- Event scheduling against registered spaces, attendance-capacity validation, overlap prevention for confirmed bookings, and guarded event lifecycle transitions.
-- Role-gated operations, tenant-bound resource lookups, append-only audit records, dashboard summaries, and a responsive operations console.
+## Delivered capabilities
+
+- Organization registration and sign-in with salted scrypt password hashes and signed, expiring access tokens
+- Organization-scoped venue and space register with unique venue codes and capacity validation
+- Event scheduling with attendance validation, space-overlap prevention, and guarded event lifecycle
+- Vendor onboarding, service categories, risk tiers, compliance evidence-reference metadata, and controlled approval
+- Event vendor assignments with service scope, optional agreed amount/currency, and guarded confirmation/close-out
+- Tenant-scoped audit history and dashboard summaries
+- Responsive React operations console
+
+## Technology
+
+- **Web:** React, TypeScript, Vite
+- **API:** Node.js, Express, TypeScript
+- **Data:** MongoDB, Mongoose
+- **Validation:** Zod
+- **Security baseline:** Helmet, CORS, scrypt password hashing, HMAC-signed expiring access tokens
+- **Quality:** Vitest, TypeScript checks, GitHub Actions
+- **Runtime:** Docker Compose
 
 ## Requirements
+
 - Node.js 22+
 - MongoDB 7+
 
 ## Local development
+
 1. Copy `.env.example` to `.env` and replace `JWT_SECRET` with a random secret of at least 32 characters.
 2. Run `npm install`.
 3. Start MongoDB (or run `docker compose up -d mongo`).
@@ -25,7 +39,26 @@ Enterprise venue and event operations management for multi-site operators, event
 API base: `http://localhost:4100/api/v1`; client: `http://localhost:5174`.
 
 ## Validation
-`npm run typecheck`, `npm test`, and `npm run build`.
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+## Milestone roadmap
+
+- **M1 — Enterprise foundation:** completed and merged. React/TypeScript + Express/TypeScript workspaces, MongoDB/Mongoose connection, validated environment, security headers, CORS, health endpoint, Docker Compose, and CI.
+- **M2 — Venue and event operations:** completed and merged. Organization identity, venue/space register, event scheduling, capacity validation, overlap prevention, event lifecycle, audit events, dashboard summaries, and responsive operations UI.
+- **M3 — Vendor qualification and event partners:** implementation submitted for review. Vendor register, service categories/risk tiers, evidence-reference metadata, document verification, compliance-gated approval, event assignments, assignment lifecycle, audit events, and vendor operations UI.
+- **M4 — Event delivery and crew operations:** planned next. Event run sheets, staffing assignments, shift scheduling, task/checklist execution, operational incident handling, and post-event close-out.
+
+## M3 — Vendor qualification and event partners
+
+Vendors begin in onboarding and capture legal/contact details, service categories, and risk tier. Authorized reviewers add evidence-reference metadata and verify document records. Approval requires valid, verified insurance and business-license evidence; catering vendors also require food-safety evidence. Only approved vendors can be assigned to nonterminal events. Assignments record service scope, optional agreed amount/currency, and progress through invited, confirmed, and completed or terminal decline/cancellation states.
+
+Evidence references are metadata only. The application does not upload or serve files; actual evidence must live in a separately secured document system. This workflow does not provide legal certification, payment processing, contract e-signature, or automated insurance verification.
 
 ## Security and operational boundaries
-Access tokens expire after eight hours. Passwords are stored using Node.js scrypt with a per-user random salt. Tenant IDs are derived from the signed session, never request bodies. The initial registration flow creates an organization owner; organization invitations, refresh-token rotation, external identity providers, secure file storage, vendor/staff directories, incident workflows, and production deployment are later milestones. Configure a unique high-entropy JWT secret before any shared environment. MongoDB transactions require a replica set; if transactions are unavailable, registration fails safely without issuing a partial session.
+
+Tenant IDs come from the signed session and are used for every vendor/event lookup. Cross-organization references are rejected. Passwords are stored with Node.js scrypt and a per-user random salt. Access tokens expire after eight hours. Configure a unique high-entropy JWT secret before any shared environment. MongoDB transactions require a replica set; if transactions are unavailable, registration fails safely without issuing a partial session. Deployment and production infrastructure remain operator-controlled.

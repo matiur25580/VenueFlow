@@ -3,13 +3,8 @@ import type { NextFunction, Request, Response } from "express";
 import { Router } from "express";
 import mongoose, { Schema, Types } from "mongoose";
 import { z } from "zod";
+import { canTransitionVendor, canTransitionVendorAssignment, evaluateVendorCompliance } from "../services/vendorCompliance.js";
 
-const User = mongoose.models.VenueUser ?? mongoose.model("VenueUser", new Schema({
-  email: { type: String, required: true, lowercase: true, unique: true },
-  name: { type: String, required: true },
-  organizationId: { type: Schema.Types.ObjectId, required: true, index: true },
-  role: { type: String, enum: ["owner", "admin", "venue_manager", "event_manager", "staff", "viewer"], default: "owner" }
-}));
 const Event = mongoose.models.VenueEvent ?? mongoose.model("VenueEvent", new Schema({
   organizationId: { type: Schema.Types.ObjectId, required: true, index: true },
   name: { type: String, required: true }
@@ -115,17 +110,8 @@ const documentInput = z.object({
   notes: z.string().trim().max(500).optional()
 });
 
-function requiredDocuments(vendor: { serviceCategories: string[] }) {
-  const required = ["insurance", "business_license"];
-  if (vendor.serviceCategories.includes("catering")) required.push("food_safety");
-  return required;
-}
 function complianceState(vendor: { serviceCategories: string[]; complianceDocuments: Array<{ type: string; expiresAt?: Date; verificationStatus: string }> }, now = new Date()) {
-  const required = requiredDocuments(vendor);
-  const missing = required.filter((type) => !vendor.complianceDocuments.some((doc) =>
-    doc.type === type && doc.verificationStatus === "verified" && (!doc.expiresAt || doc.expiresAt >= now)
-  ));
-  return { complete: missing.length === 0, missing, required };
+  return evaluateVendorCompliance(vendor.serviceCategories, vendor.complianceDocuments, now);
 }
 
 router.get("/vendors", async (req: Authed, res) => {
@@ -202,8 +188,7 @@ router.patch("/vendors/:id/status", permit("owner", "admin", "venue_manager"), a
   if (!parsed.success) return fail(res, 400, "VALIDATION_ERROR", "Vendor status is invalid");
   const vendor = await Vendor.findOne({ _id: id, organizationId: req.session!.organizationId });
   if (!vendor) return fail(res, 404, "VENDOR_NOT_FOUND", "Vendor not found");
-  const allowed: Record<string, string[]> = { onboarding: ["approved", "suspended", "rejected"], approved: ["suspended"], suspended: ["onboarding", "rejected"], rejected: [] };
-  if (!allowed[vendor.status]?.includes(parsed.data.status)) return fail(res, 409, "INVALID_VENDOR_TRANSITION", "Vendor status transition is not allowed");
+  if (!canTransitionVendor(vendor.status, parsed.data.status)) return fail(res, 409, "INVALID_VENDOR_TRANSITION", "Vendor status transition is not allowed");
   if (parsed.data.status === "approved") {
     const compliance = complianceState(vendor);
     if (!compliance.complete) return res.status(409).json({ error: { code: "COMPLIANCE_INCOMPLETE", message: "Vendor is missing verified, unexpired mandatory compliance documents", missing: compliance.missing } });
@@ -262,8 +247,7 @@ router.patch("/event-vendor-assignments/:id/status", permit("owner", "admin", "v
   if (!parsed.success) return fail(res, 400, "VALIDATION_ERROR", "Assignment status is invalid");
   const assignment = await Assignment.findOne({ _id: id, organizationId: req.session!.organizationId });
   if (!assignment) return fail(res, 404, "ASSIGNMENT_NOT_FOUND", "Vendor assignment not found");
-  const allowed: Record<string, string[]> = { invited: ["confirmed", "declined", "cancelled"], confirmed: ["completed", "cancelled"], declined: [], completed: [], cancelled: [] };
-  if (!allowed[assignment.status]?.includes(parsed.data.status)) return fail(res, 409, "INVALID_ASSIGNMENT_TRANSITION", "Vendor assignment status transition is not allowed");
+  if (!canTransitionVendorAssignment(assignment.status, parsed.data.status)) return fail(res, 409, "INVALID_ASSIGNMENT_TRANSITION", "Vendor assignment status transition is not allowed");
   assignment.status = parsed.data.status;
   await assignment.save();
   await Audit.create({ organizationId: req.session!.organizationId, actorId: req.session!.userId, action: "event.vendor_assignment_status_changed", resourceId: assignment._id, details: { status: assignment.status } });

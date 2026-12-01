@@ -51,7 +51,9 @@ npm run build
 - **M1 — Enterprise foundation:** completed and merged. React/TypeScript + Express/TypeScript workspaces, MongoDB/Mongoose connection, validated environment, security headers, CORS, health endpoint, Docker Compose, and CI.
 - **M2 — Venue and event operations:** completed and merged. Organization identity, venue/space register, event scheduling, capacity validation, overlap prevention, event lifecycle, audit events, dashboard summaries, and responsive operations UI.
 - **M3 — Vendor qualification and event partners:** completed and merged. Vendor register, compliance evidence metadata and verification, compliance-gated approval, event vendor assignments, lifecycle controls, audit history, and partner operations UI. Vendor register, service categories/risk tiers, evidence-reference metadata, document verification, compliance-gated approval, event assignments, assignment lifecycle, audit events, and vendor operations UI.
-- **M4 — Event delivery and crew operations:** implementation submitted for review. Event run sheets and timelines, tenant-scoped crew/shift scheduling, task execution, event incident response, and gated post-event close-out.
+- **M4 — Event delivery and crew operations:** completed and merged. Event run sheets and timelines, tenant-scoped crew/shift scheduling, task execution, event incident response, and gated post-event close-out.
+- **M5 — Event financial controls:** tenant-scoped event budgets, expense register, currency matching, budget-cap approval guardrails, committed/paid spend summary, and audit history.
+- **M6 — Attendee registration and access:** capacity-limited attendee registration, unique access codes, paged attendee register, one-time staff check-in, cancellation, access summaries, and audit history.
 
 ## M3 — Vendor qualification and event partners
 

@@ -88,3 +88,26 @@ Any organization member can report an incident with severity and description. Ev
 
 ### Post-event close-out
 Close-out is one-time and requires the event to be completed, every delivery task done/cancelled, every crew shift checked out/cancelled, every incident closed, and every submitted checklist item complete. The close-out record stores a summary, checklist, submitter, and timestamp. The API does not claim automatic event completion, staffing notifications, or external emergency-service integration.
+
+## M5 — Event financial controls
+
+| Method | Endpoint | Purpose | Minimum role |
+|---|---|---|---|
+| GET | `/events/:eventId/finance` | Event budget, expense register and spend summary | Any member |
+| PUT | `/events/:eventId/budget` | Create/update event budget envelope | Owner/admin/venue_manager/event_manager |
+| POST | `/events/:eventId/expenses` | Record a proposed expense | Owner/admin/venue_manager/event_manager |
+| PATCH | `/event-expenses/:id/status` | Approve, reject or mark an approved expense paid | Owner/admin/venue_manager |
+
+Budgets use one ISO currency per event. Expenses must match that currency and require a configured budget. Approved and paid expenses count as committed spend; approval is rejected if it would exceed the event budget. Paid and rejected expenses are terminal. Optional vendor-assignment references must belong to the same event and tenant. These records do not initiate bank transfers, invoices, card charges or payment-provider operations.
+
+## M6 — Attendee registration and access
+
+| Method | Endpoint | Purpose | Minimum role |
+|---|---|---|---|
+| GET | `/events/:eventId/attendees?page=1&pageSize=50&status=registered` | Paged attendee register; email is excluded from list responses | Any member |
+| POST | `/events/:eventId/attendees` | Register attendee and issue a unique operational registration code | Owner/admin/venue_manager/event_manager/staff |
+| PATCH | `/event-attendees/:id/check-in` | Check in a registered attendee | Owner/admin/venue_manager/event_manager/staff |
+| PATCH | `/event-attendees/:id/cancel` | Cancel a registration before check-in | Owner/admin/venue_manager/event_manager |
+| GET | `/events/:eventId/access-summary` | Registered, checked-in, cancelled and expected attendance counts | Any member |
+
+Registration enforces both the event expected-attendance limit and the associated venue capacity. A unique tenant/event/email index prevents duplicate registrations. Check-in is single-use and audited; terminal events reject registrations and check-ins. Registration codes are operational references, not cryptographic tickets or identity credentials. No public ticket sales, payment processing, QR scanning, identity verification or turnstile integration is included.

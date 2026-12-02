@@ -99,3 +99,44 @@ All records are scoped to the authenticated organization. Member references are 
 - Venue-wide and per-space booked hours, available calendar hours, calendar utilization, expected attendee-hours and capacity utilization.
 - Draft and cancelled events are excluded; event windows are clipped to the selected reporting period.
 - Capacity utilization is a planning estimate from expected attendance and configured capacity, not measured footfall or actual staffed opening-hour utilization.
+
+
+---
+
+## Product brief and intended users
+VenueFlow supports venue groups, event producers, venue managers, operations coordinators, supplier managers, crew leads, finance teams and attendee-access staff. It connects event scheduling and venue capacity with vendor qualification, delivery operations, maintenance, attendee access, financial controls and readiness review.
+
+## Enterprise capability map
+- Tenant-scoped venue/space registry and conflict-aware event scheduling.
+- Vendor onboarding, evidence-reference metadata and compliance-gated approval.
+- Event run sheets, crew shifts, delivery tasks, incident response and guarded close-out.
+- Budget/expense controls, attendee registration and one-time access check-in.
+- Independent readiness review, event scorecards and venue utilization reporting.
+- Venue asset lifecycle and maintenance work orders with audit history.
+
+## Architecture and quality
+React/TypeScript/Vite, Express/TypeScript and MongoDB/Mongoose with Zod validation and server-side tenant authorization. Preserve currency consistency, guarded lifecycle transitions, independent approvals and actor-attributed audit events. Run typecheck, tests and build scripts; verify CI independently.
+
+## Security and operational boundaries
+Evidence references are metadata only unless a separately secured document integration exists. Financial summaries are operational records, not audited accounts or payment settlement. Capacity utilization is an estimate, not measured footfall. Readiness is not statutory safety certification. Apply least privilege, secure secrets, TLS, backups, monitoring and independent security review before production.
+
+## Illustrative dashboard gallery
+The following 12 vertically arranged panels are **illustrative mockups** with fictional venues, events and metrics. They are not captured production screens or live booking/payment integrations.
+
+![VenueFlow twelve illustrative dashboard screens](docs/assets/dashboard-gallery.svg)
+
+1. **Venue operations overview** — Multi-venue workload, upcoming events and readiness.
+2. **Venue and space portfolio** — Capacity, facilities, availability and operational state.
+3. **Event calendar and conflicts** — Schedule windows, room allocation and overlap prevention.
+4. **Vendor qualification workspace** — Supplier categories, evidence references and reviewer decisions.
+5. **Crew and run-sheet operations** — Run sheets, shifts, assigned tasks and close-out checks.
+6. **Event incident response** — Incident triage, owner assignment and resolution history.
+7. **Asset maintenance register** — Venue assets, maintenance work orders and lifecycle.
+8. **Event financial controls** — Budgets, expenses, currency matching and spend controls.
+9. **Attendee registration and check-in** — Registration capacity, access codes and one-time check-in.
+10. **Readiness approval board** — Required controls, evidence metadata and independent review.
+11. **Event performance scorecards** — Deterministic delivery indicators and score methodology.
+12. **Venue utilization intelligence** — Booked hours, calendar utilization and capacity estimates.
+
+## Roadmap and production readiness
+The milestone sections above remain authoritative for delivered functionality. Future candidates include secure evidence storage, payment-provider integration, messaging/notification delivery, external ticketing/CRM connectors, accessibility validation, observability and disaster-recovery exercises. These are not claimed as implemented.

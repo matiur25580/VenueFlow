@@ -111,3 +111,25 @@ Budgets use one ISO currency per event. Expenses must match that currency and re
 | GET | `/events/:eventId/access-summary` | Registered, checked-in, cancelled and expected attendance counts | Any member |
 
 Registration enforces both the event expected-attendance limit and the associated venue capacity. A unique tenant/event/email index prevents duplicate registrations. Check-in is single-use and audited; terminal events reject registrations and check-ins. Registration codes are operational references, not cryptographic tickets or identity credentials. No public ticket sales, payment processing, QR scanning, identity verification or turnstile integration is included.
+
+
+## M7 — Venue asset lifecycle and maintenance
+
+| Method | Endpoint | Purpose | Minimum role |
+|---|---|---|---|
+| GET | `/venues/:venueId/assets?page=1&pageSize=50&status=active&category=audio_visual` | Paged venue asset register with optional filters | Any member |
+| POST | `/venues/:venueId/assets` | Register an asset with unique venue-scoped code | Owner/admin/venue_manager |
+| PATCH | `/venue-assets/:id/status` | Transition active/maintenance/retired lifecycle | Owner/admin/venue_manager |
+| GET | `/venue-assets/:id/work-orders` | List asset maintenance work orders | Any member |
+| POST | `/venue-assets/:id/work-orders` | Create a prioritized maintenance work order | Owner/admin/venue_manager |
+| PATCH | `/venue-asset-work-orders/:id/status` | Start, complete or cancel a work order | Owner/admin/venue_manager |
+
+Asset lifecycle: active → maintenance/retired; maintenance → active/retired; retired is terminal. Creating a work order moves an active asset into maintenance. Reactivation is rejected while open/in-progress work orders exist. Completion requires resolution notes. All records and references are organization-scoped; asset codes are unique within a venue. Work-order history is retained as operational records and emits audit events.
+
+## M8 — Event performance intelligence
+
+| Method | Endpoint | Purpose | Minimum role |
+|---|---|---|---|
+| GET | `/events/:eventId/performance` | Derived operational scorecard for an in-tenant event | Any member |
+
+The deterministic score weights task completion 35%, crew close-out 20%, incident closure 25%, and attendee check-in against expected attendance 20%. Attendance is capped at 100% for the score while the raw rate is also returned. Budget utilization is calculated from approved/paid expense commitments and is reported as null when no budget exists; it does not alter the score. This is an operational indicator, not an audited financial statement, safety certification, or predictive model.

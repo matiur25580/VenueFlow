@@ -85,3 +85,17 @@ All records are scoped to the authenticated organization. Member references are 
 - Explainable deterministic score: task completion 35%, crew close-out 20%, incident closure 25%, attendance vs expected 20%; attendance contribution is capped at 100%.
 - Exposes underlying rates, counts, budget utilization, paid/committed spend, and methodology. Missing budget is reported as unavailable.
 - Scorecards are operational indicators, not financial statements, safety certification, customer-satisfaction measurement, or predictive analytics.
+
+
+## M9 — Event readiness governance
+- Tenant-scoped operational readiness checklist for venue access, safety, medical cover, crew, critical vendors, production checks, attendee access and incident briefing.
+- Required/optional controls, pending/complete/blocked states, and secure evidence-reference metadata.
+- Submission is blocked until all required controls are complete; submitted records require an independent reviewer and written decision rationale.
+- Draft → submitted → approved/rejected lifecycle with audit events. Rejected records can be revised and resubmitted; approved records are terminal.
+- This is an operational control checklist, not a legal safety certification or file-storage service.
+
+## M10 — Venue and space utilization intelligence
+- Tenant-scoped venue utilization over a caller-selected ISO date-time range (maximum 366 days).
+- Venue-wide and per-space booked hours, available calendar hours, calendar utilization, expected attendee-hours and capacity utilization.
+- Draft and cancelled events are excluded; event windows are clipped to the selected reporting period.
+- Capacity utilization is a planning estimate from expected attendance and configured capacity, not measured footfall or actual staffed opening-hour utilization.

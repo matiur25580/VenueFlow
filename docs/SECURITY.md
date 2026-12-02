@@ -31,3 +31,15 @@ This is a vendor qualification workflow, not a legal or regulatory certification
 - Venue capacity and event expected attendance are both enforced at registration.
 - Check-in is single-use and staff-role gated; attendee email is omitted from list responses.
 - Registration codes are opaque operational references, not cryptographic credentials. Public registration, ticket sales, payments, identity verification and physical access hardware are outside scope.
+
+
+## M7 — Venue asset and maintenance controls
+- Asset, venue and work-order queries always include the authenticated organization ID; venue references are validated in that tenant.
+- Venue-scoped asset codes and organization-scoped work-order codes have unique compound indexes.
+- Lifecycle transitions are allow-listed; retired assets cannot be reactivated and assets with open work orders cannot be marked active.
+- Asset and work-order mutations emit organization-scoped audit events. Work-order completion requires a resolution note.
+
+## M8 — Event performance indicators
+- Scorecard event lookup and all underlying task, crew, incident, attendee, budget and expense queries are organization-scoped.
+- Scorecard values are derived from operational records and do not accept client-supplied KPI values.
+- The score methodology and its weighting are returned with the result; the score is not represented as a compliance, safety or financial certification.

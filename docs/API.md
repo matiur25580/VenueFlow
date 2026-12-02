@@ -133,3 +133,23 @@ Asset lifecycle: active → maintenance/retired; maintenance → active/retired;
 | GET | `/events/:eventId/performance` | Derived operational scorecard for an in-tenant event | Any member |
 
 The deterministic score weights task completion 35%, crew close-out 20%, incident closure 25%, and attendee check-in against expected attendance 20%. Attendance is capped at 100% for the score while the raw rate is also returned. Budget utilization is calculated from approved/paid expense commitments and is reported as null when no budget exists; it does not alter the score. This is an operational indicator, not an audited financial statement, safety certification, or predictive model.
+
+
+## M9 — Event readiness governance
+
+| Method | Endpoint | Purpose | Minimum role |
+|---|---|---|---|
+| GET | `/events/:eventId/readiness` | Read checklist, lifecycle and required-control evaluation | Any member |
+| PUT | `/events/:eventId/readiness` | Save 1–40 checklist controls in draft/rejected state | Owner/admin/venue_manager/event_manager |
+| POST | `/events/:eventId/readiness/submit` | Submit when every required control is complete | Owner/admin/venue_manager/event_manager |
+| PATCH | `/events/:eventId/readiness/review` | Approve or reject with review notes | Owner/admin/venue_manager |
+
+The default checklist covers venue access, safety plan, medical cover, crew roster, critical vendor confirmation, production testing, attendee access, and incident briefing. Each item supports required/optional, pending/complete/blocked, notes and secure evidence-reference metadata. A submitted checklist is immutable until review. The creator cannot review their own submission. Rejected records may be revised and resubmitted; approved records are terminal. Every mutation emits an audit event. Evidence references do not upload or serve files.
+
+## M10 — Venue utilization intelligence
+
+| Method | Endpoint | Purpose | Minimum role |
+|---|---|---|---|
+| GET | `/venues/:venueId/utilization?from=<ISO>&to=<ISO>` | Venue-wide and per-space capacity utilization for a reporting window | Any member |
+
+The range must be positive and no longer than 366 days. Only non-draft, non-cancelled scheduled events overlapping the window are counted; event intervals are clipped to the selected window. The response includes booked/available calendar hours, calendar utilization, expected attendee-hours, capacity utilization, and per-space breakdowns. Capacity utilization is a planning estimate based on expected attendance, not actual footfall, staffed opening hours or a guarantee of availability.

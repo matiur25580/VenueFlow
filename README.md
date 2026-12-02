@@ -71,3 +71,17 @@ Tenant IDs come from the signed session and are used for every vendor/event look
 Event teams can maintain a run sheet with event brief, access notes, emergency contact, and assigned timeline entries. Managers can schedule organization members into event duties and shifts; members can confirm and check in/out of their own shifts. Delivery tasks support priorities, due times, assignment, and a guarded execution lifecycle. Any member can report an event incident; managers assign, triage, resolve with notes, and close it. A one-time post-event close-out requires the event to be completed, all tasks terminal, crew checked out/cancelled, incidents closed, and every checklist item complete.
 
 All records are scoped to the authenticated organization. Member references are validated against that organization; clients cannot supply an organization ID as authority. No staffing notifications, automatic scheduling, external incident response, or production deployment is claimed.
+
+
+## M7 — Venue asset lifecycle and maintenance
+- Tenant- and venue-scoped asset register with unique venue asset codes, category, serial/manufacturer metadata, criticality, location, and lifecycle state.
+- Guarded active → maintenance/retired and maintenance → active/retired transitions; retired assets are terminal.
+- Maintenance work orders with unique operational codes, priority, due date, lifecycle, resolution notes, and append-only audit events.
+- Creating a work order moves an active asset into maintenance; reactivation is blocked while open work orders remain.
+- The register is operational inventory, not a live equipment telemetry, warranty, procurement, or statutory inspection system.
+
+## M8 — Event performance intelligence
+- Tenant-scoped event scorecard derived from delivery tasks, crew close-out, incident closure, attendee check-in, and approved/paid expenses.
+- Explainable deterministic score: task completion 35%, crew close-out 20%, incident closure 25%, attendance vs expected 20%; attendance contribution is capped at 100%.
+- Exposes underlying rates, counts, budget utilization, paid/committed spend, and methodology. Missing budget is reported as unavailable.
+- Scorecards are operational indicators, not financial statements, safety certification, customer-satisfaction measurement, or predictive analytics.

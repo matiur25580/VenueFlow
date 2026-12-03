@@ -273,13 +273,16 @@ router.post("/events/:eventId/closeout", async (req: Authed, res) => {
     checklist: z.array(z.object({ key: z.string().trim().min(1).max(60), label: z.string().trim().min(2).max(180), complete: z.boolean(), notes: z.string().trim().max(500).default("") })).min(1).max(30)
   }).safeParse(req.body);
   if (!parsed.success || new Set(parsed.data.checklist.map((item) => item.key)).size !== parsed.data.checklist.length) return fail(res, 400, "VALIDATION_ERROR", "Close-out summary and unique checklist items are required");
-  const [tasks, crew, incidents, existing] = await Promise.all([
+  const IncidentCase = mongoose.models.VenueIncidentCase;
+  const [tasks, crew, incidents, existing, blockingCases] = await Promise.all([
     Task.find({ organizationId: req.session!.organizationId, eventId: event._id }).select("status"),
     Crew.find({ organizationId: req.session!.organizationId, eventId: event._id }).select("status"),
     Incident.find({ organizationId: req.session!.organizationId, eventId: event._id }).select("status"),
-    Closeout.findOne({ organizationId: req.session!.organizationId, eventId: event._id }).select("_id")
+    Closeout.findOne({ organizationId: req.session!.organizationId, eventId: event._id }).select("_id"),
+    IncidentCase ? IncidentCase.countDocuments({ organizationId: req.session!.organizationId, eventId: event._id, severity: "critical", status: { $ne: "resolved" } }) : Promise.resolve(0)
   ]);
   if (existing) return fail(res, 409, "CLOSEOUT_EXISTS", "An event close-out has already been submitted");
+  if (blockingCases > 0) return fail(res, 409, "CRITICAL_INCIDENTS_UNRESOLVED", "Critical incident cases must receive independent resolution approval before event close-out");
   const allowed = canCloseEvent({ eventStatus: event.status, tasks: tasks.map((x) => x.status), crew: crew.map((x) => x.status), incidents: incidents.map((x) => x.status), checklistComplete: parsed.data.checklist.every((item) => item.complete) });
   if (!allowed) return fail(res, 409, "CLOSEOUT_BLOCKED", "Complete the event, delivery tasks, crew shifts, incident resolution, and close-out checklist before submission");
   const closeout = await Closeout.create({ ...parsed.data, organizationId: req.session!.organizationId, eventId: event._id, submittedBy: req.session!.userId });

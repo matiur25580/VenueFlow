@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {reconcileVendorCommitments} from "./vendorCommitmentReconciliation.js";
+import {reconcileVendorCommitments} from "./services/vendorCommitmentReconciliation.js";
 describe("M11 vendor commitment reconciliation",()=>{
  it("compares approved and paid expense totals with the agreed amount",()=>{
   const [x]=reconcileVendorCommitments([{assignmentId:"a",vendorName:"Sound Co",agreedAmount:1000,currency:"USD",expenses:[{amount:400,currency:"USD",status:"approved"},{amount:200,currency:"USD",status:"paid"},{amount:100,currency:"USD",status:"proposed"},{amount:50,currency:"USD",status:"rejected"}]}]);

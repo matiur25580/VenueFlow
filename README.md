@@ -99,3 +99,10 @@ All records are scoped to the authenticated organization. Member references are 
 - Venue-wide and per-space booked hours, available calendar hours, calendar utilization, expected attendee-hours and capacity utilization.
 - Draft and cancelled events are excluded; event windows are clipped to the selected reporting period.
 - Capacity utilization is a planning estimate from expected attendance and configured capacity, not measured footfall or actual staffed opening-hour utilization.
+
+
+## M11 — Vendor commitment reconciliation
+- Tenant-scoped, read-only event vendor reconciliation joining active vendor assignments to their linked expenses.
+- Compares recorded agreed amount with approved/paid committed amount and separately exposes paid and proposed totals.
+- Explicitly reports missing agreements and currency mismatches without inventing a variance.
+- Operational reconciliation only; no invoice verification, accounts payable, payment execution or accounting integration.

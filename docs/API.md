@@ -153,3 +153,8 @@ The default checklist covers venue access, safety plan, medical cover, crew rost
 | GET | `/venues/:venueId/utilization?from=<ISO>&to=<ISO>` | Venue-wide and per-space capacity utilization for a reporting window | Any member |
 
 The range must be positive and no longer than 366 days. Only non-draft, non-cancelled scheduled events overlapping the window are counted; event intervals are clipped to the selected window. The response includes booked/available calendar hours, calendar utilization, expected attendee-hours, capacity utilization, and per-space breakdowns. Capacity utilization is a planning estimate based on expected attendance, not actual footfall, staffed opening hours or a guarantee of availability.
+
+
+## Vendor commitment reconciliation (M11)
+
+`GET /api/v1/events/:eventId/vendor-reconciliation` returns active vendor assignments with agreed amount, approved/paid committed amount, paid amount, proposed amount and variance. Variance is null when the agreement is missing or the linked expense currency differs. Requires an authenticated organization session. This endpoint is read-only and does not verify invoices or initiate payments.

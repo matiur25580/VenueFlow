@@ -47,15 +47,24 @@ const Task = mongoose.models.VenueEventTask ?? mongoose.model("VenueEventTask", 
 const Incident = mongoose.models.VenueEventIncident ?? mongoose.model("VenueEventIncident", new Schema({
   organizationId: { type: Schema.Types.ObjectId, required: true, index: true },
   eventId: { type: Schema.Types.ObjectId, required: true },
+  venueId: { type: Schema.Types.ObjectId },
+  spaceName: { type: String, trim: true, maxlength: 80, default: "" },
+  taskId: { type: Schema.Types.ObjectId },
+  vendorAssignmentId: { type: Schema.Types.ObjectId },
   title: { type: String, required: true, trim: true, maxlength: 180 },
   description: { type: String, required: true, maxlength: 3000 },
+  category: { type: String, enum: ["safety", "security", "facilities", "crowd_management", "technical", "vendor", "other"], default: "other" },
   severity: { type: String, enum: ["low", "medium", "high", "critical"], required: true },
-  status: { type: String, enum: ["open", "triaged", "resolved", "closed"], default: "open" },
+  observedAt: { type: Date, default: Date.now },
+  status: { type: String, enum: ["reported", "assigned", "action_recorded", "review_pending", "resolved", "reopened", "open", "triaged", "closed"], default: "reported" },
   reportedBy: { type: Schema.Types.ObjectId, required: true },
+  accountableOwnerId: { type: Schema.Types.ObjectId },
   assignedTo: { type: Schema.Types.ObjectId },
+  immediateAction: { type: String, maxlength: 1500, default: "" },
+  evidenceReferences: { type: [{ type: String, maxlength: 180 }], default: [] },
   resolutionNotes: { type: String, maxlength: 2000 },
   resolvedAt: { type: Date }
-}, { timestamps: true }).index({ organizationId: 1, eventId: 1, status: 1 }));
+}, { timestamps: true, optimisticConcurrency: true }).index({ organizationId: 1, eventId: 1, status: 1 }).index({ organizationId: 1, severity: 1, observedAt: -1 }));
 
 const Closeout = mongoose.models.VenueEventCloseout ?? mongoose.model("VenueEventCloseout", new Schema({
   organizationId: { type: Schema.Types.ObjectId, required: true, index: true },

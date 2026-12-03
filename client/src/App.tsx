@@ -6,7 +6,7 @@ import AssetPerformanceWorkspace from "./AssetPerformanceWorkspace.js";
 import ReadinessUtilizationWorkspace from "./ReadinessUtilizationWorkspace.js";
 import EventIncidentWorkspace from "./EventIncidentWorkspace.js";
 type Venue={_id:string;code:string;name:string;address:string;timezone:string;capacity:number;spaces:{name:string;capacity:number;kind:string}[]};
-type EventItem={_id:string;name:string;spaceName:string;startsAt:string;endsAt:string;expectedAttendance:number;status:string;venueId:{name:string;code:string}|string};
+type EventItem={_id:string;name:string;spaceName:string;startsAt:string;endsAt:string;expectedAttendance:number;status:string;venueId:{_id:string;name:string;code:string}|string};
 type Vendor={_id:string;vendorCode:string;legalName:string;contactName:string;email:string;phone:string;serviceCategories:string[];status:string;riskTier:string;compliance:{complete:boolean;missing:string[]};complianceDocuments:Array<{_id:string;type:string;reference:string;verificationStatus:string;expiresAt?:string}>};
 type VendorAssignment={_id:string;serviceScope:string;status:string;vendorId:{legalName:string;vendorCode:string}|string};
 type Metrics={activeVenues:number;totalEvents:number;upcomingEvents:number;reportedIncidents:number};

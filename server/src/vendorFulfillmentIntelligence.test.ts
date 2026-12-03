@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizeVendorFulfillment } from "./vendorFulfillmentIntelligence.js";
+import { summarizeVendorFulfillment } from "./services/vendorFulfillmentIntelligence.js";
 
 describe("M12 vendor fulfillment intelligence", () => {
   it("summarizes assignment outcomes without treating outstanding work as a failure", () => {

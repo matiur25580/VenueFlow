@@ -3,6 +3,7 @@ import { Router, type Request, type Response, type NextFunction } from "express"
 import mongoose, { Schema, Types } from "mongoose";
 import { z } from "zod";
 import { env } from "../config/env.js";
+import { canIndependentlyApprove, canTransitionIncidentCase } from "../services/incidentCasePolicy.js";
 
 const Event = mongoose.model("VenueEvent");
 const User = mongoose.model("VenueUser");
@@ -119,7 +120,7 @@ router.patch("/incident-cases/:id/assign", async (req: Authed, res) => {
   if (!input.success) return fail(res, 400, "VALIDATION_ERROR", "A valid organization member is required");
   const member = await User.findOne({ _id: input.data.assignedTo, organizationId: req.session!.organizationId }).select("_id");
   if (!member) return fail(res, 400, "INVALID_ASSIGNEE", "Assignee must belong to this organization");
-  if (!["reported", "reopened"].includes(item.status)) return fail(res, 409, "INVALID_TRANSITION", "Only reported or reopened cases can be assigned");
+  if (!canTransitionIncidentCase(item.status, "assigned")) return fail(res, 409, "INVALID_TRANSITION", "Only reported or reopened cases can be assigned");
   const updated = await Case.findOneAndUpdate({ _id: item._id, organizationId: req.session!.organizationId, status: item.status }, { $set: { assignedTo: member._id, status: "assigned" } }, { new: true, runValidators: true });
   if (!updated) return fail(res, 409, "STALE_CASE", "Incident changed; refresh and retry");
   await audit(req, item._id, "assigned", item.status, "assigned", { assignedTo: String(member._id) });
@@ -131,7 +132,7 @@ router.patch("/incident-cases/:id/action", async (req: Authed, res) => {
   if (!input.success) return fail(res, 400, "VALIDATION_ERROR", "Document the immediate action");
   const item = await getCase(req, String(req.params.id));
   if (!item) return fail(res, 404, "INCIDENT_CASE_NOT_FOUND", "Incident case not found");
-  if (item.status !== "assigned") return fail(res, 409, "INVALID_TRANSITION", "Only assigned cases can record action");
+  if (!canTransitionIncidentCase(item.status, "action_recorded")) return fail(res, 409, "INVALID_TRANSITION", "Only assigned cases can record action");
   const updated = await Case.findOneAndUpdate({ _id: item._id, organizationId: req.session!.organizationId, status: "assigned" }, { $set: { immediateAction: input.data.immediateAction, actionBy: req.session!.userId, actionAt: new Date(), status: "action_recorded" } }, { new: true });
   if (!updated) return fail(res, 409, "STALE_CASE", "Incident changed; refresh and retry");
   await audit(req, item._id, "action_recorded", "assigned", "action_recorded");
@@ -141,7 +142,7 @@ router.post("/incident-cases/:id/review-request", async (req: Authed, res) => {
   if (!manager(req)) return fail(res, 403, "FORBIDDEN", "Incident manager permissions are required");
   const item = await getCase(req, String(req.params.id));
   if (!item) return fail(res, 404, "INCIDENT_CASE_NOT_FOUND", "Incident case not found");
-  if (item.status !== "action_recorded") return fail(res, 409, "INVALID_TRANSITION", "Record action before requesting review");
+  if (!canTransitionIncidentCase(item.status, "review_pending")) return fail(res, 409, "INVALID_TRANSITION", "Record action before requesting review");
   const updated = await Case.findOneAndUpdate({ _id: item._id, organizationId: req.session!.organizationId, status: "action_recorded" }, { $set: { status: "review_pending" } }, { new: true });
   if (!updated) return fail(res, 409, "STALE_CASE", "Incident changed; refresh and retry");
   await audit(req, item._id, "review_requested", "action_recorded", "review_pending");
@@ -153,8 +154,8 @@ router.patch("/incident-cases/:id/decision", async (req: Authed, res) => {
   if (!input.success) return fail(res, 400, "VALIDATION_ERROR", "A review decision and rationale are required");
   const item = await getCase(req, String(req.params.id));
   if (!item) return fail(res, 404, "INCIDENT_CASE_NOT_FOUND", "Incident case not found");
-  if (item.status !== "review_pending") return fail(res, 409, "INVALID_TRANSITION", "Only review-pending cases can be decided");
-  if (String(item.reportedBy) === req.session!.userId || String(item.actionBy) === req.session!.userId) return fail(res, 403, "INDEPENDENT_REVIEW_REQUIRED", "Reporter and action owner cannot approve their own incident resolution");
+  if (!canTransitionIncidentCase(item.status, input.data.decision === "approve" ? "resolved" : "reopened")) return fail(res, 409, "INVALID_TRANSITION", "Only review-pending cases can be decided");
+  if (!canIndependentlyApprove({ reviewerId: req.session!.userId, reporterId: String(item.reportedBy), actionOwnerId: item.actionBy ? String(item.actionBy) : undefined })) return fail(res, 403, "INDEPENDENT_REVIEW_REQUIRED", "Reporter and action owner cannot approve their own incident resolution");
   const target = input.data.decision === "approve" ? "resolved" : "reopened";
   const updated = await Case.findOneAndUpdate({ _id: item._id, organizationId: req.session!.organizationId, status: "review_pending" }, { $set: { status: target, resolutionRationale: input.data.rationale, reviewedBy: req.session!.userId, reviewedAt: new Date() } }, { new: true });
   if (!updated) return fail(res, 409, "STALE_CASE", "Incident changed; refresh and retry");

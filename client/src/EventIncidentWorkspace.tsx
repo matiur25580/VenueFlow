@@ -3,7 +3,7 @@ type EventItem={_id:string;name:string;spaceName:string;status:string;venueId:{_
 type Owner={_id:string;name:string;email:string;role:string};
 type Incident={_id:string;title:string;description:string;category:string;severity:string;status:string;eventId:{name:string}|string;reportedBy:string;accountableOwnerId:Owner|string;immediateAction:string;resolutionNotes?:string;observedAt:string;evidenceReferences:string[]};
 const api=async<T,>(path:string,token:string,init:RequestInit={}):Promise<T>=>{const response=await fetch("/api/v1"+path,{...init,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token,...init.headers}});const body=await response.json() as T&{error?:{message?:string;code?:string}};if(!response.ok)throw new Error(body.error?.message??body.error?.code??"Request failed");return body;};
-export default function EventIncidentWorkspace({token,events,owners:initialOwners,role}:{token:string;events:EventItem[];owners?:Owner[];role:string}){
+export default function EventIncidentWorkspace({token,events,owners:initialOwners}:{token:string;events:EventItem[];owners?:Owner[]}){
  const [owners,setOwners]=useState<Owner[]>(initialOwners??[]),[items,setItems]=useState<Incident[]>([]);
  const [form,setForm]=useState({eventId:"",title:"",description:"",category:"safety",severity:"medium",observedAt:new Date().toISOString().slice(0,16),ownerId:"",taskId:"",vendorAssignmentId:"",immediateAction:"",evidenceReferences:""});
  const [actions,setActions]=useState<Record<string,string>>({}),[reasons,setReasons]=useState<Record<string,string>>({}),[ownerChoices,setOwnerChoices]=useState<Record<string,string>>({});

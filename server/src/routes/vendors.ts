@@ -4,6 +4,7 @@ import { Router } from "express";
 import mongoose, { Schema, Types } from "mongoose";
 import { z } from "zod";
 import { canTransitionVendor, canTransitionVendorAssignment, evaluateVendorCompliance } from "../services/vendorCompliance.js";
+import { summarizeVendorFulfillment, type VendorFulfillmentStatus } from "../services/vendorFulfillmentIntelligence.js";
 
 const Event = mongoose.models.VenueEvent ?? mongoose.model("VenueEvent", new Schema({
   organizationId: { type: Schema.Types.ObjectId, required: true, index: true },
@@ -252,6 +253,51 @@ router.patch("/event-vendor-assignments/:id/status", permit("owner", "admin", "v
   await assignment.save();
   await Audit.create({ organizationId: req.session!.organizationId, actorId: req.session!.userId, action: "event.vendor_assignment_status_changed", resourceId: assignment._id, details: { status: assignment.status } });
   res.json({ data: assignment });
+});
+
+
+const reportingDate = z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).refine((value) => {
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}, "Date must be a valid YYYY-MM-DD calendar date");
+
+router.get("/vendors/fulfillment-summary", async (req: Authed, res) => {
+  const query = z.object({ from: reportingDate.optional(), to: reportingDate.optional() }).safeParse(req.query);
+  if (!query.success) return fail(res, 400, "INVALID_REPORTING_PERIOD", "Use valid YYYY-MM-DD from and to dates");
+  const today = new Date();
+  const defaultTo = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+  const defaultFrom = new Date(defaultTo);
+  defaultFrom.setUTCDate(defaultFrom.getUTCDate() - 89);
+  const from = query.data.from ? new Date(`${query.data.from}T00:00:00.000Z`) : defaultFrom;
+  const toStart = query.data.to ? new Date(`${query.data.to}T00:00:00.000Z`) : defaultTo;
+  const toExclusive = new Date(toStart);
+  toExclusive.setUTCDate(toExclusive.getUTCDate() + 1);
+  const days = (toExclusive.getTime() - from.getTime()) / 86400000;
+  if (from.getTime() >= toExclusive.getTime() || days > 366) {
+    return fail(res, 400, "INVALID_REPORTING_PERIOD", "The reporting period must be ordered and no longer than 366 days");
+  }
+  const assignments = await Assignment.find({
+    organizationId: req.session!.organizationId,
+    createdAt: { $gte: from, $lt: toExclusive }
+  }).sort({ createdAt: -1 }).limit(5001).populate("vendorId", "vendorCode legalName").lean();
+  if (assignments.length > 5000) {
+    return fail(res, 422, "REPORTING_WINDOW_TOO_LARGE", "More than 5,000 assignments match; narrow the reporting period");
+  }
+  const rows = assignments.flatMap((assignment) => {
+    const vendor = assignment.vendorId as unknown as { _id?: Types.ObjectId; vendorCode?: string; legalName?: string } | null;
+    if (!vendor?._id || !vendor.vendorCode || !vendor.legalName) return [];
+    return [{
+      vendorId: vendor._id.toString(),
+      vendorCode: vendor.vendorCode,
+      legalName: vendor.legalName,
+      status: assignment.status as VendorFulfillmentStatus
+    }];
+  });
+  res.json({
+    data: summarizeVendorFulfillment(rows),
+    period: { from: from.toISOString().slice(0, 10), to: new Date(toExclusive.getTime() - 86400000).toISOString().slice(0, 10) },
+    assignmentCount: assignments.length
+  });
 });
 
 export const vendorOperationsRouter = router;

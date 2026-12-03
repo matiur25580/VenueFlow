@@ -158,3 +158,17 @@ The range must be positive and no longer than 366 days. Only non-draft, non-canc
 ## Vendor commitment reconciliation (M11)
 
 `GET /api/v1/events/:eventId/vendor-reconciliation` returns active vendor assignments with agreed amount, approved/paid committed amount, paid amount, proposed amount and variance. Variance is null when the agreement is missing or the linked expense currency differs. Requires an authenticated organization session. This endpoint is read-only and does not verify invoices or initiate payments.
+
+## M13 — Incident response and independent closeout
+
+| Method | Endpoint | Purpose | Minimum role |
+|---|---|---|---|
+| GET | `/events/:eventId/incident-cases?page=1&pageSize=20&status=review_pending` | Bounded incident queue | Any member |
+| POST | `/events/:eventId/incident-cases` | Report a tenant-scoped case | Any member |
+| GET | `/incident-cases/:id/events` | Read append-only case history | Any member |
+| PATCH | `/incident-cases/:id/assign` | Assign active organization member | Owner/admin/venue_manager/event_manager |
+| PATCH | `/incident-cases/:id/action` | Record immediate action | Owner/admin/venue_manager/event_manager |
+| POST | `/incident-cases/:id/review-request` | Request independent review | Owner/admin/venue_manager/event_manager |
+| PATCH | `/incident-cases/:id/decision` | Approve or return with rationale | Owner/admin/venue_manager/event_manager |
+
+Case lifecycle: reported → assigned → action_recorded → review_pending → resolved; a review may return the case to reopened for reassignment and rework. Reporter and action owner cannot approve the same case. State changes use conditional status updates and return 409 for stale writes. Critical incident cases must be independently approved as resolved before event close-out. Evidence is reference metadata only; no upload or file-serving endpoint is provided.

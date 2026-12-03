@@ -10,6 +10,7 @@ import {financeAccessRouter} from "./routes/financeAccess.js";
 import {venueAssetPerformanceRouter} from "./routes/venueAssetPerformance.js";
 import {eventReadinessUtilizationRouter} from "./routes/eventReadinessUtilization.js";
 import {eventIncidentsRouter} from "./routes/eventIncidents.js";
+import {incidentCaseRouter} from "./routes/incidentCases.js";
 export const app=express();
 app.disable("x-powered-by");
 app.use(helmet());
@@ -24,6 +25,7 @@ app.use("/api/v1",financeAccessRouter);
 app.use("/api/v1",venueAssetPerformanceRouter);
 app.use("/api/v1",eventReadinessUtilizationRouter);
 app.use("/api/v1",eventIncidentsRouter);
+app.use("/api/v1",incidentCaseRouter);
 app.use((_request,response)=>response.status(404).json({error:{code:"NOT_FOUND",message:"Route not found"}}));
 app.use((error:unknown,_request:express.Request,response:express.Response,_next:express.NextFunction)=>{
  if(error&&typeof error==="object"&&"code" in error&&error.code===11000){response.status(409).json({error:{code:"DUPLICATE_RESOURCE",message:"A record with this identifier already exists"}});return;}

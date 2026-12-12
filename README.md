@@ -31,7 +31,7 @@ VenueFlow helps multi-site venue operators and event producers coordinate venues
 
 ## Local development
 
-1. Copy `.env.example` to `.env` and replace `JWT_SECRET` with a random secret of at least 32 characters.
+1. Copy `.env.example` to `.env` for local development. Its JWT secret is a development placeholder only. Production startup rejects a missing secret, the built-in development fallback, and recognizable placeholder values. Set `JWT_SECRET` to a unique, randomly generated secret of at least 32 characters in your production secret manager; never commit it or reuse the example value.
 2. Run `npm install`.
 3. Start MongoDB (or run `docker compose up -d mongo`).
 4. Run `npm run dev`.
@@ -63,7 +63,7 @@ Evidence references are metadata only. The application does not upload or serve 
 
 ## Security and operational boundaries
 
-Tenant IDs come from the signed session and are used for every vendor/event lookup. Cross-organization references are rejected. Passwords are stored with Node.js scrypt and a per-user random salt. Access tokens expire after eight hours. Configure a unique high-entropy JWT secret before any shared environment. MongoDB transactions require a replica set; if transactions are unavailable, registration fails safely without issuing a partial session. Deployment and production infrastructure remain operator-controlled.
+Tenant IDs come from the signed session and are used for every vendor/event lookup. Cross-organization references are rejected. Passwords are stored with Node.js scrypt and a per-user random salt. Access tokens expire after eight hours. Configure a unique high-entropy JWT secret before any shared environment. Production startup fails closed when `JWT_SECRET` is missing, shorter than 32 characters, the built-in development fallback, or a recognizable placeholder. MongoDB transactions require a replica set; if transactions are unavailable, registration fails safely without issuing a partial session. Deployment and production infrastructure remain operator-controlled.
 
 
 ## M4 — Event delivery and crew operations
